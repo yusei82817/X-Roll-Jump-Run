@@ -54,10 +54,11 @@ export class Player {
             this.keys.delete(event.code);
         };
 
+        this.onBlur = () => this.keys.clear();
+
         window.addEventListener("keydown", this.onKeyDown);
         window.addEventListener("keyup", this.onKeyUp);
         window.addEventListener("blur", this.onBlur);
-        this.onBlur = () => this.keys.clear();
     }
 
     // プレイヤーモデル
