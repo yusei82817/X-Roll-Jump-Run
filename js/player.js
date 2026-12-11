@@ -104,6 +104,38 @@ export class Player {
         this.rightArm.add(rightArmMesh);
         this.group.add(this.rightArm);
 
+        // 左右の脚。股関節を支点にしてジャンプ・キックを表現する
+        const legGeometry = new THREE.BoxGeometry(0.34, 0.88, 0.36);
+        const legMaterial = new THREE.MeshStandardMaterial({
+            color: 0xd92778,
+            roughness: 0.55
+        });
+        const shoeGeometry = new THREE.BoxGeometry(0.4, 0.22, 0.48);
+        const shoeMaterial = new THREE.MeshStandardMaterial({
+            color: 0x252536,
+            roughness: 0.7
+        });
+
+        this.leftLeg = new THREE.Group();
+        this.leftLeg.position.set(-0.22, 0.48, 0);
+        const leftLegMesh = new THREE.Mesh(legGeometry, legMaterial);
+        leftLegMesh.position.y = -0.39;
+        this.leftLeg.add(leftLegMesh);
+        const leftShoe = new THREE.Mesh(shoeGeometry, shoeMaterial);
+        leftShoe.position.set(0.04, -0.82, 0);
+        this.leftLeg.add(leftShoe);
+        this.group.add(this.leftLeg);
+
+        this.rightLeg = new THREE.Group();
+        this.rightLeg.position.set(0.22, 0.48, 0);
+        const rightLegMesh = new THREE.Mesh(legGeometry, legMaterial);
+        rightLegMesh.position.y = -0.39;
+        this.rightLeg.add(rightLegMesh);
+        const rightShoe = new THREE.Mesh(shoeGeometry, shoeMaterial);
+        rightShoe.position.set(0.04, -0.82, 0);
+        this.rightLeg.add(rightShoe);
+        this.group.add(this.rightLeg);
+
         this.scene.add(this.group);
     }
 
@@ -185,6 +217,8 @@ export class Player {
         let leftTarget = 0;
         let rightTarget = 0;
         let bodyTarget = 0;
+        let leftLegTarget = 0;
+        let rightLegTarget = 0;
 
         switch (this.action) {
             case "punch-left":
@@ -197,8 +231,15 @@ export class Player {
                 leftTarget = 0.9;
                 rightTarget = -0.9;
                 break;
+            case "jump":
+                leftLegTarget = 0.28;
+                rightLegTarget = -0.28;
+                break;
             case "dropkick":
-                bodyTarget = -1.1;
+                // 両脚を前方（+X方向）へ伸ばす
+                leftLegTarget = 1.35;
+                rightLegTarget = 1.35;
+                bodyTarget = -0.22;
                 break;
         }
 
@@ -209,6 +250,12 @@ export class Player {
 
         this.rightArm.rotation.z +=
             (rightTarget - this.rightArm.rotation.z) * smooth;
+
+        this.leftLeg.rotation.z +=
+            (leftLegTarget - this.leftLeg.rotation.z) * smooth;
+
+        this.rightLeg.rotation.z +=
+            (rightLegTarget - this.rightLeg.rotation.z) * smooth;
 
         this.group.rotation.z +=
             (bodyTarget - this.group.rotation.z) * smooth;
