@@ -65,6 +65,9 @@ export class Player {
     createModel() {
         this.group = new THREE.Group();
 
+        // ローカルの正面（+Z）をワールド左方向（-X）へ向ける
+        this.group.rotation.y = -Math.PI / 2;
+
         const body = new THREE.Mesh(
             new THREE.BoxGeometry(0.8, 1.2, 0.7),
             new THREE.MeshStandardMaterial({
@@ -83,6 +86,14 @@ export class Player {
         head.position.y = 1.8;
         this.group.add(head);
 
+        // 顔の向きを示す小さな鼻。モデルの正面はローカル+Z
+        const nose = new THREE.Mesh(
+            new THREE.BoxGeometry(0.16, 0.14, 0.18),
+            new THREE.MeshStandardMaterial({ color: 0xffb4d2 })
+        );
+        nose.position.set(0, 1.78, 0.34);
+        this.group.add(nose);
+
         // 左右の腕。肩を支点にしてパンチ動作を付ける
         const armGeometry = new THREE.BoxGeometry(0.28, 0.9, 0.3);
         const armMaterial = new THREE.MeshStandardMaterial({
@@ -95,6 +106,10 @@ export class Player {
         const leftArmMesh = new THREE.Mesh(armGeometry, armMaterial);
         leftArmMesh.position.y = -0.38;
         this.leftArm.add(leftArmMesh);
+        const elbowGeometry = new THREE.SphereGeometry(0.17, 8, 6);
+        const leftElbow = new THREE.Mesh(elbowGeometry, armMaterial);
+        leftElbow.position.y = -0.62;
+        this.leftArm.add(leftElbow);
         this.group.add(this.leftArm);
 
         this.rightArm = new THREE.Group();
@@ -102,6 +117,9 @@ export class Player {
         const rightArmMesh = new THREE.Mesh(armGeometry, armMaterial);
         rightArmMesh.position.y = -0.38;
         this.rightArm.add(rightArmMesh);
+        const rightElbow = new THREE.Mesh(elbowGeometry, armMaterial);
+        rightElbow.position.y = -0.62;
+        this.rightArm.add(rightElbow);
         this.group.add(this.rightArm);
 
         // 左右の脚。股関節を支点にしてジャンプ・キックを表現する
@@ -121,6 +139,10 @@ export class Player {
         const leftLegMesh = new THREE.Mesh(legGeometry, legMaterial);
         leftLegMesh.position.y = -0.39;
         this.leftLeg.add(leftLegMesh);
+        const kneeGeometry = new THREE.SphereGeometry(0.19, 8, 6);
+        const leftKnee = new THREE.Mesh(kneeGeometry, legMaterial);
+        leftKnee.position.y = -0.48;
+        this.leftLeg.add(leftKnee);
         const leftShoe = new THREE.Mesh(shoeGeometry, shoeMaterial);
         leftShoe.position.set(0.04, -0.82, 0);
         this.leftLeg.add(leftShoe);
@@ -131,6 +153,9 @@ export class Player {
         const rightLegMesh = new THREE.Mesh(legGeometry, legMaterial);
         rightLegMesh.position.y = -0.39;
         this.rightLeg.add(rightLegMesh);
+        const rightKnee = new THREE.Mesh(kneeGeometry, legMaterial);
+        rightKnee.position.y = -0.48;
+        this.rightLeg.add(rightKnee);
         const rightShoe = new THREE.Mesh(shoeGeometry, shoeMaterial);
         rightShoe.position.set(0.04, -0.82, 0);
         this.rightLeg.add(rightShoe);
@@ -228,34 +253,34 @@ export class Player {
                 rightTarget = 1.25;
                 break;
             case "uppercut":
-                leftTarget = 0.9;
+                leftTarget = -0.9;
                 rightTarget = -0.9;
                 break;
             case "jump":
-                leftLegTarget = 0.28;
+                leftLegTarget = -0.28;
                 rightLegTarget = -0.28;
                 break;
             case "dropkick":
-                // 両脚を前方（+X方向）へ伸ばす
-                leftLegTarget = 1.35;
-                rightLegTarget = 1.35;
+                // 両脚をモデル正面（+Z、ワールド左方向）へ伸ばす
+                leftLegTarget = -1.35;
+                rightLegTarget = -1.35;
                 bodyTarget = -0.22;
                 break;
         }
 
         const smooth = Math.min(deltaTime * 18, 1);
 
-        this.leftArm.rotation.z +=
-            (leftTarget - this.leftArm.rotation.z) * smooth;
+        this.leftArm.rotation.x +=
+            (leftTarget - this.leftArm.rotation.x) * smooth;
 
-        this.rightArm.rotation.z +=
-            (rightTarget - this.rightArm.rotation.z) * smooth;
+        this.rightArm.rotation.x +=
+            (rightTarget - this.rightArm.rotation.x) * smooth;
 
-        this.leftLeg.rotation.z +=
-            (leftLegTarget - this.leftLeg.rotation.z) * smooth;
+        this.leftLeg.rotation.x +=
+            (leftLegTarget - this.leftLeg.rotation.x) * smooth;
 
-        this.rightLeg.rotation.z +=
-            (rightLegTarget - this.rightLeg.rotation.z) * smooth;
+        this.rightLeg.rotation.x +=
+            (rightLegTarget - this.rightLeg.rotation.x) * smooth;
 
         this.group.rotation.z +=
             (bodyTarget - this.group.rotation.z) * smooth;
