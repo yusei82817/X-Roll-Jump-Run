@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101018">
+
+    <title>X-Roll-Jump-Run</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js"
+        }
+    }
+    </script>
+</head>
+
+<body>
+    <main id="game-container">
+        <div id="loading-screen">
+            <h1>X-Roll-Jump-Run</h1>
+            <p>INITIALIZING...</p>
+        </div>
+
+        <div id="game-ui">
+            <div id="game-title">X-Roll-Jump-Run</div>
+            <div id="stage-info">STAGE 001</div>
+        </div>
+
+        <canvas id="game-canvas"></canvas>
+    </main>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
