@@ -5,10 +5,14 @@ export class Player {
         this.scene = scene;
 
         // 移動・ジャンプ設定
+        this.speed = 7;
         this.jumpPower = 10;
         this.gravity = 25;
         this.velocityY = 0;
         this.isGrounded = true;
+
+        // 押されているキー
+        this.keys = new Set();
 
         // アクション状態
         this.action = "idle";
@@ -17,11 +21,18 @@ export class Player {
         this.createModel();
 
         this.onKeyDown = (event) => {
+            this.keys.add(event.code);
+
+            if (event.code.startsWith("Arrow")) {
+                event.preventDefault();
+            }
+
+            // 移動キーは押しっぱなしに対応。
+            // アクションキーはキーリピートで連続発動しない。
             if (event.repeat) return;
 
             switch (event.code) {
                 case "ArrowUp":
-                    event.preventDefault();
                     this.jump();
                     break;
                 case "KeyA":
@@ -39,22 +50,27 @@ export class Player {
             }
         };
 
+        this.onKeyUp = (event) => {
+            this.keys.delete(event.code);
+        };
+
         window.addEventListener("keydown", this.onKeyDown);
+        window.addEventListener("keyup", this.onKeyUp);
+        window.addEventListener("blur", this.onBlur);
+        this.onBlur = () => this.keys.clear();
     }
 
     // プレイヤーモデル
     createModel() {
         this.group = new THREE.Group();
 
-        const bodyMaterial = new THREE.MeshStandardMaterial({
-            color: 0xff3c91,
-            roughness: 0.4,
-            metalness: 0.2
-        });
-
         const body = new THREE.Mesh(
             new THREE.BoxGeometry(0.8, 1.2, 0.7),
-            bodyMaterial
+            new THREE.MeshStandardMaterial({
+                color: 0xff3c91,
+                roughness: 0.4,
+                metalness: 0.2
+            })
         );
         body.position.y = 0.9;
         this.group.add(body);
@@ -127,7 +143,14 @@ export class Player {
     }
 
     update(deltaTime) {
-        // 上下移動と重力。左右移動は行わない
+        // 左右移動：方向キー
+        const direction =
+            (this.keys.has("ArrowRight") ? 1 : 0) -
+            (this.keys.has("ArrowLeft") ? 1 : 0);
+
+        this.group.position.x += direction * this.speed * deltaTime;
+
+        // 上下移動と重力
         this.velocityY -= this.gravity * deltaTime;
         this.group.position.y += this.velocityY * deltaTime;
 
@@ -193,6 +216,8 @@ export class Player {
     // 終了処理
     dispose() {
         window.removeEventListener("keydown", this.onKeyDown);
+        window.removeEventListener("keyup", this.onKeyUp);
+        window.removeEventListener("blur", this.onBlur);
         this.scene.remove(this.group);
 
         this.group.traverse((object) => {
